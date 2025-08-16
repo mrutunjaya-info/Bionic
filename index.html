@@ -1,0 +1,369 @@
+<!DOCTYPE html><html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Study Search • Google API • Shortcuts</title>
+<style>
+/* =====================
+   Transparent, line-based theme (no glass, no heavy shadows)
+   ===================== */
+:root{
+  --bg: transparent; /* page background left transparent */
+  --fg:#1e2329; 
+  --muted:#707887; 
+  --panel: transparent; /* surfaces are transparent */
+  --dropdown-bg:#ffffff; /* solid dropdown for readability */
+  --border:#1e2329; 
+  --accent:#1a73e8; 
+  --accent-ghost:rgba(26,115,232,.10); 
+  --shadow:none; /* no drop shadows */
+  --chip:#eef2ff; 
+  --chip-fg:#1e2329;
+}
+html[data-theme="dark"]{
+  --bg: transparent;
+  --fg:#e8eaf1; 
+  --muted:#a5adbb; 
+  --panel: transparent; 
+  --dropdown-bg:#0f1117; 
+  --border:#e8eaf1; 
+  --accent:#8fb5ff; 
+  --accent-ghost:rgba(143,181,255,.14); 
+  --shadow:none; 
+  --chip:#1a2030; 
+  --chip-fg:#e8eaf1;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial;color:var(--fg);background:var(--bg)}
+.wrapper{min-height:100%;display:grid;grid-template-rows:auto auto 1fr auto}/* Focus states for keyboard users */ :where(a,button,input):focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+
+/* ===================== Topbar ===================== */ .topbar{ position:sticky;top:0;z-index:10; display:flex;justify-content:space-between;align-items:center;gap:12px; padding:10px 14px;border-bottom:1px solid var(--border);background:var(--panel) } .brand-wrap{display:flex;align-items:center;gap:8px;position:relative} .bi-box{ width:32px;height:32px;border-radius:10px; display:grid;place-items:center;font-weight:900;letter-spacing:.3px; background:var(--panel);color:var(--fg);border:1px solid var(--border); user-select:none; } .brand-link{ font-weight:800;text-decoration:none;color:var(--fg); border:1px solid var(--border);background:var(--panel); padding:8px 12px;border-radius:8px; } .brand-link:hover{background:var(--accent-ghost)} .arrow-btn{ background:var(--panel);border:1px solid var(--border);cursor:pointer;font-size:12px;line-height:1;border-radius:6px;padding:6px 8px;color:var(--fg) } .arrow-btn:hover{background:var(--accent-ghost)} .dropdown{ position:absolute;top:calc(100% + 6px);left:0; border:1px solid var(--border);background:var(--dropdown-bg); border-radius:8px;display:flex;flex-direction:column;min-width:240px; z-index:50; max-height:60vh; overflow:auto; } .dropdown.hidden{display:none} .dropdown-item{padding:10px 12px;cursor:pointer;border-bottom:1px solid var(--border);display:flex;gap:8px;align-items:center} .dropdown-item:last-child{border-bottom:none} .dropdown-item:hover{background:var(--accent-ghost)} .dropdown-item .fav{width:16px;height:16px;border-radius:4px;border:1px solid var(--border)}
+
+.actions{display:flex;gap:8px} .iconbtn{ display:inline-flex;align-items:center;justify-content:center;gap:8px; border:1px solid var(--border);background:var(--panel);color:var(--fg); border-radius:8px;padding:10px 14px;cursor:pointer; } .iconbtn:hover{background:var(--accent-ghost)} .icon{width:22px;height:22px;flex:0 0 22px}
+
+/* ===================== Hero search ===================== / .hero{display:grid;place-items:center;padding:24px 12px;border-bottom:1px solid var(--border);background:var(--panel)} .hero-inner{width:min(900px,92vw);display:flex;flex-direction:column;gap:12px;align-items:center} .logo-dot{width:0;height:0} / removed while keeping structure */ .search-shell{ width:min(720px,92vw); display:flex;align-items:center;gap:10px; border:1px solid var(--border);background:var(--panel); border-radius:999px;padding:10px 14px; } .search-shell input{flex:1;border:none;background:transparent;outline:none;font-size:16px;color:var(--fg)} .search-shell .left-ico, .search-shell .right-ico{display:flex;align-items:center;gap:6px} .icon-round{ width:36px;height:36px;border-radius:999px;border:1px solid var(--border);background:var(--panel); display:grid;place-items:center;cursor:pointer; } .icon-round:hover{background:var(--accent-ghost)} .mic-recording{border-color:var(--accent);}
+
+.center{display:grid;place-items:start;padding:22px 16px} .box{width:min(900px,92vw);display:flex;flex-direction:column;gap:16px} .helper{text-align:left;color:var(--muted);font-size:13px}
+
+/* Inline viewer (shown when user chooses "show below") */ .inline-viewer{border:1px solid var(--border);border-radius:10px;background:var(--panel)} .inline-viewer-header{display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border-bottom:1px solid var(--border)} .inline-viewer-controls{display:flex;gap:8px} .inline-viewer iframe{width:100%;height:70vh;border:0}
+
+/* ===================== Shortcuts strip ===================== */ .strip{display:flex;gap:10px;padding:8px;border:1px dashed var(--border);border-radius:14px;background:var(--panel);overflow:auto;scroll-snap-type:x mandatory;user-select:none} .shortcut{scroll-snap-align:start;display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--border);background:var(--panel);border-radius:14px;cursor:pointer;position:relative} .shortcut:hover{background:var(--accent-ghost)} .shortcut img{width:20px;height:20px;border-radius:6px} .shortcut .ph{width:20px;height:20px;border-radius:6px;display:grid;place-items:center;background:var(--chip);color:var(--chip-fg);font-size:12px;font-weight:700} .shortcut .title{font-weight:600;white-space:nowrap;max-width:220px;overflow:hidden;text-overflow:ellipsis} .shortcut .del{position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;border:1px solid var(--border);background:var(--panel);color:var(--fg);display:flex;align-items:center;justify-content:center;cursor:pointer}
+
+/* ===================== Results ===================== */ .results{display:flex;flex-direction:column;gap:12px;margin-top:8px} .result{border:1px solid var(--border);background:var(--panel);border-radius:14px;padding:12px 14px} .result .r-title{font-weight:700;margin:0 0 6px} .result .r-url{color:var(--muted);font-size:12px;margin-bottom:8px;word-break:break-all} .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap} .chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border);background:var(--panel);border-radius:999px;padding:6px 10px;cursor:pointer} .chip:hover{background:var(--accent-ghost)}
+
+.fade{animation:fade .22s ease forwards;opacity:0;transform:translateY(4px)} @keyframes fade{to{opacity:1;transform:none}}
+
+.footer{text-align:center;color:var(--muted);padding:24px 0 40px;font-size:12px}
+
+/* ===================== Mobile ===================== */ @media (max-width: 600px) { .topbar {flex-wrap: wrap;gap: 6px;padding: 8px 10px;} .brand-link {padding: 6px 10px;font-size: 14px;} .iconbtn {padding: 8px 10px;font-size: 14px;} .hero-inner {gap: 8px;} .search-shell {padding: 8px 10px;gap: 6px;} .search-shell input {font-size: 14px;} .icon-round {width: 32px;height: 32px;} .strip {padding: 6px;gap: 6px;} .shortcut {padding: 8px 10px;} .result {padding: 10px;display: flex;flex-direction: column;gap: 6px;} .result-header {display: flex;justify-content: space-between;align-items: center;gap: 8px;} } </style>
+
+</head>
+<body>
+<div class="wrapper">  <!-- ===================== Topbar ===================== -->  <div class="topbar">
+    <div class="brand-wrap">
+      <div class="bi-box" title="Bioinformatics">BI</div>
+      <a class="brand-link" href="https://conbio.netlify.app/" target="_blank" rel="noopener">bioinformatics.Sync</a>
+      <button class="arrow-btn" id="brandArrow" title="Show saved">▼</button>
+      <div id="brandMenu" class="dropdown hidden" role="menu" aria-label="Saved"></div>
+    </div>
+    <div class="actions">
+      <!-- Home → To-Do -->
+      <button class="iconbtn" id="todoBtn" title="Open To-Do">
+        <span>To-Do</span>
+      </button>
+      <button class="iconbtn" id="addBtn" title="Add Shortcut">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9a2 2 0 0 1 2 2v15l-6-3-6 3V5a2 2 0 0 1 2-2z"/><path d="M12 8v6"/><path d="M9 11h6"/></svg>
+        <span>Add</span>
+      </button>
+      <button class="iconbtn" id="themeBtn" title="Toggle theme">
+        <svg class="icon" id="sunMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <mask id="moon-mask"><rect x="0" y="0" width="24" height="24" fill="white"/><circle id="moon-cut" cx="18" cy="6" r="8" fill="black"/></mask>
+          <g id="sun" mask="url(#moon-mask)"><circle cx="12" cy="12" r="5"/><g id="rays"><line x1="12" y1="1" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="6.34" y2="6.34"/><line x1="17.66" y1="17.66" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="6.34" y2="17.66"/><line x1="17.66" y1="6.34" x2="19.78" y2="4.22"/></g></g>
+        </svg>
+        <span>Theme</span>
+      </button>
+    </div>
+  </div>  <!-- ===================== Hero search ===================== -->  <div class="hero">
+    <div class="hero-inner">
+      <div class="search-shell" id="searchShell">
+        <div class="left-ico" aria-hidden="true">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/></svg>
+        </div>
+        <input id="q" type="text" placeholder="Search Google…" autocomplete="off" />
+        <div class="right-ico">
+          <button id="micBtn" class="icon-round" title="Voice search">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z"/><path d="M19 11a7 7 0 0 1-14 0"/><path d="M12 19v2m0 0h-4m4 0h4"/></svg>
+          </button>
+          <button class="icon-round" id="goBtn" title="Search">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="helper" id="quotaNote">100 Google searches/day → then auto-switches to DuckDuckGo (resets daily).</div>
+    </div>
+  </div>  <!-- ===================== Main content ===================== -->  <div class="center">
+    <div class="box">
+      <!-- inline viewer injects here -->
+      <div class="strip" id="strip"></div>
+      <div class="results" id="results"></div>
+      <div class="row" id="pager" style="display:none;">
+        <button class="iconbtn" id="prevBtn">◀ Prev</button>
+        <button class="iconbtn" id="nextBtn">Next ▶</button>
+      </div>
+    </div>
+  </div>  <div class="footer">Shortcuts are saved locally • Theme persists • To-Do opens your link.</div>
+</div><script>
+// ====== CONFIG ======
+const API_KEY = "AIzaSyD82IhYVKT5KSrMJ9Qy_5067wzl8fB6_fE"; // keep visible (restrict by HTTP referrer)
+const CX = "d07f5fa4e5bd340d3"; // Search Engine ID
+const TODO_URL = "https://example.com/todo"; // ← change this later
+const DAILY_LIMIT = 100; // switch to DDG after this many searches per day
+
+// ====== Elements ======
+const $$ = sel => document.querySelector(sel);
+const input = $$('#q');
+const resultsEl = $$('#results');
+const pager = $$('#pager');
+const prevBtn = $$('#prevBtn');
+const nextBtn = $$('#nextBtn');
+const strip = $$('#strip');
+const micBtn = $$('#micBtn');
+const searchShell = $$('#searchShell');
+const quotaNote = $$('#quotaNote');
+const brandArrow = document.getElementById('brandArrow');
+const brandMenu = document.getElementById('brandMenu');
+
+// ====== Theme (persist) ======
+function setTheme(t){document.documentElement.setAttribute('data-theme',t);localStorage.setItem('study_theme',t);} 
+setTheme(localStorage.getItem('study_theme')||'light');
+$$('#themeBtn').addEventListener('click',()=>{
+  const next = document.documentElement.getAttribute('data-theme')==='light'?'dark':'light';
+  setTheme(next);
+});
+
+// ====== To-Do / Add shortcut ======
+$$('#todoBtn').addEventListener('click',()=>window.open(TODO_URL,'_blank'));
+$$('#addBtn').addEventListener('click',()=>{
+  const url = prompt('Paste full URL (https://…) to save as shortcut:');
+  if(url) addShortcut(url.trim());
+});
+
+// ====== Shortcuts (localStorage) ======
+const LS_KEY='study_shortcuts_v5';
+function loadShortcuts(){try{return JSON.parse(localStorage.getItem(LS_KEY)||'[]')}catch{return[]}}
+function saveShortcuts(x){localStorage.setItem(LS_KEY,JSON.stringify(x))}
+function hostnameTitle(url){try{const {hostname}=new URL(url);const base=hostname.replace(/^www\./,'').split('.')[0];return base.charAt(0).toUpperCase()+base.slice(1)}catch{return url}}
+function favicon(url){try{const u=new URL(url);return `${u.origin}/favicon.ico`}catch{return ''}}
+function renderStrip(){
+  const list=[{title:'To-Do',url:TODO_URL,fixed:true},...loadShortcuts()];
+  strip.innerHTML='';
+  for(const item of list){
+    const card=document.createElement('div');card.className='shortcut fade';card.title=item.url;card.addEventListener('click',()=>window.open(item.url,'_blank'));
+    const img=document.createElement('img');img.src=favicon(item.url);img.alt='';img.addEventListener('error',()=>{img.replaceWith(letterPH(item.title||hostnameTitle(item.url)))})
+    const t=document.createElement('div');t.className='title';t.textContent=item.title||hostnameTitle(item.url);
+    card.appendChild(img);card.appendChild(t);
+    if(!item.fixed){const del=document.createElement('div');del.className='del';del.textContent='×';del.title='Remove';del.addEventListener('click',e=>{e.stopPropagation();removeShortcut(item.url)});card.appendChild(del)}
+    strip.appendChild(card);
+  }
+}
+function letterPH(text){const d=document.createElement('div');d.className='ph';d.textContent=(text||'?').trim().charAt(0).toUpperCase();return d}
+function addShortcut(url,title){try{new URL(url)}catch{return alert('Invalid URL')}
+  const list=loadShortcuts();if(list.some(x=>x.url===url))return alert('Already saved');
+  list.push({title:title||hostnameTitle(url),url});saveShortcuts(list);renderStrip();buildBrandMenu();}
+function removeShortcut(url){saveShortcuts(loadShortcuts().filter(x=>x.url!==url));renderStrip();buildBrandMenu();}
+renderStrip();
+
+// Drag-scroll shortcuts
+let isDown=false,startX=0,scrollLeft=0;
+strip.addEventListener('mousedown',e=>{isDown=true;startX=e.pageX-strip.offsetLeft;scrollLeft=strip.scrollLeft});
+strip.addEventListener('mouseleave',()=>isDown=false);
+strip.addEventListener('mouseup',()=>isDown=false);
+strip.addEventListener('mousemove',e=>{if(!isDown) return;e.preventDefault();const x=e.pageX-strip.offsetLeft;strip.scrollLeft=scrollLeft-(x-startX)});
+
+// ====== Daily counter (Google → DDG) ======
+const DAY_KEY='study_daily_v1';
+function todayStr(){return new Date().toISOString().slice(0,10)}
+function getDaily(){
+  let obj; try{obj=JSON.parse(localStorage.getItem(DAY_KEY)||'{}')}catch{obj={}}
+  if(obj.date!==todayStr()) obj={date:todayStr(), count:0};
+  return obj;
+}
+function saveDaily(o){localStorage.setItem(DAY_KEY,JSON.stringify(o))}
+function incDaily(){const o=getDaily(); o.count++; saveDaily(o); return o.count;}
+function currentCount(){return getDaily().count}
+function updateQuotaNote(){
+  const left = Math.max(0, DAILY_LIMIT - currentCount());
+  quotaNote.textContent = `${left} Google searches left today → then auto-switches to DuckDuckGo (resets daily).`;
+}
+updateQuotaNote();
+
+// ====== Google Search (API) with fallback ======
+let currentQuery='', startIndex=1;
+
+async function search(q, start=1){
+  // If limit reached → open DuckDuckGo directly
+  if(currentCount() >= DAILY_LIMIT){
+    const ddg = `https://duckduckgo.com/?q=${encodeURIComponent(q)}`;
+    resultsEl.innerHTML = `<div class="helper">Daily Google limit reached. Opening DuckDuckGo…</div>`;
+    window.open(ddg, '_blank');
+    pager.style.display='none';
+    return;
+  }
+
+  // Count this search
+  incDaily(); updateQuotaNote();
+
+  resultsEl.innerHTML='<div class="helper">Searching…</div>';
+  try{
+    const url=new URL('https://www.googleapis.com/customsearch/v1');
+    url.searchParams.set('key',API_KEY);
+    url.searchParams.set('cx',CX);
+    url.searchParams.set('q',q);
+    url.searchParams.set('start',start);
+    const res=await fetch(url.toString());
+    if(!res.ok){throw new Error('HTTP '+res.status)}
+    const data=await res.json();
+    renderResults(data);
+  }catch(err){
+    resultsEl.innerHTML=`<div class="helper">Error: ${err.message}. Check API key/CX or quotas.</div>`;
+    pager.style.display='none';
+  }
+}
+
+function renderResults(data){
+  const items=data.items||[];
+  resultsEl.innerHTML='';
+  if(items.length===0){resultsEl.innerHTML='<div class="helper">No results.</div>';pager.style.display='none';return}
+  for(const it of items){
+    const card=document.createElement('div');card.className='result fade';
+    const header=document.createElement('div');header.className='result-header';
+
+    const title=document.createElement('a');
+    title.className='r-title';
+    title.href=it.link;
+    title.target='_blank';
+    title.rel='noopener';
+    title.textContent=it.title||it.link;
+    title.style.textDecoration='none';
+
+    /* Add favicon */
+    const icon=document.createElement('img');
+    try { const u = new URL(it.link); icon.src = `${u.origin}/favicon.ico`; } catch { icon.src = ''; }
+    icon.alt = ''; icon.style.width = '20px'; icon.style.height = '20px'; icon.style.borderRadius = '4px'; icon.className='fav';
+
+    header.appendChild(title);
+    header.appendChild(icon);
+    const url=document.createElement('div');url.className='r-url';url.textContent=it.link;
+
+    const row=document.createElement('div');row.className='row';
+    const openBtn=document.createElement('button');openBtn.className='chip';openBtn.innerHTML='↗ Open';openBtn.addEventListener('click',()=>window.open(it.link,'_blank'));
+    const saveBtn=document.createElement('button');saveBtn.className='chip';saveBtn.innerHTML='⭐ Save';saveBtn.addEventListener('click',()=>addShortcut(it.link, it.title));
+    const showBtn=document.createElement('button');showBtn.className='chip';showBtn.innerHTML='▾ Show below';showBtn.addEventListener('click',()=>showBelow(it.link, it.title));
+    row.appendChild(openBtn);row.appendChild(saveBtn);row.appendChild(showBtn);
+
+    card.appendChild(header);card.appendChild(url);card.appendChild(row);
+    resultsEl.appendChild(card);
+  }
+  // pager
+  const nextStart=(data.queries?.nextPage?.[0]?.startIndex)||null;
+  const prevStart=(data.queries?.previousPage?.[0]?.startIndex)||null;
+  pager.style.display = (nextStart||prevStart)?'flex':'none';
+  nextBtn.disabled=!nextStart; prevBtn.disabled=!prevStart;
+  nextBtn.onclick=()=>{ if(!nextStart) return; startIndex=nextStart; search(currentQuery,startIndex); window.scrollTo({top:0,behavior:'smooth'}); };
+  prevBtn.onclick=()=>{ if(!prevStart) return; startIndex=prevStart; search(currentQuery,startIndex); window.scrollTo({top:0,behavior:'smooth'}); };
+}
+
+// ====== Search triggers ======
+function doSearch(){
+  const q=input.value.trim(); if(!q){input.focus();return}
+  currentQuery=q; startIndex=1; search(q, startIndex);
+}
+$$('#goBtn').addEventListener('click',doSearch);
+input.addEventListener('keydown',e=>{ if(e.key==='Enter') doSearch(); });
+
+// ====== Speech recognition (mic) ======
+(function setupSpeech(){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SR){ micBtn.title = 'Voice search not supported in this browser'; return; }
+  const rec = new SR();
+  rec.lang = 'en-US';
+  rec.interimResults = false;
+  rec.maxAlternatives = 1;
+  rec.onstart = ()=> micBtn.classList.add('mic-recording');
+  rec.onend   = ()=> micBtn.classList.remove('mic-recording');
+  rec.onerror = (e)=> { micBtn.classList.remove('mic-recording'); console.warn('Speech error:', e.error); };
+  rec.onresult = (e)=>{ const text = e.results[0][0].transcript || ''; if(text){ input.value = text; doSearch(); } };
+  micBtn.addEventListener('click',()=>{ try{ rec.start(); }catch{} });
+})();
+
+// ====== Brand dropdown (populate from shortcuts) ======
+function buildBrandMenu(){
+  brandMenu.innerHTML='';
+  const header = document.createElement('div');
+  header.className = 'dropdown-item';
+  header.style.fontWeight = '700';
+  header.textContent = 'Saved items';
+  brandMenu.appendChild(header);
+
+  const list=[{title:'To-Do',url:TODO_URL,fixed:true},...loadShortcuts()];
+  if(list.length===0){
+    const empty=document.createElement('div');empty.className='dropdown-item';empty.textContent='No saved items yet';brandMenu.appendChild(empty);
+  }
+  for(const item of list){
+    const row=document.createElement('div');row.className='dropdown-item';
+    const fav=document.createElement('img'); fav.className='fav'; fav.alt=''; fav.src = favicon(item.url); fav.onerror=()=>{fav.replaceWith(letterPH(item.title||hostnameTitle(item.url)))}
+    const label=document.createElement('div'); label.textContent=item.title||hostnameTitle(item.url); label.style.flex='1';
+    row.appendChild(fav); row.appendChild(label);
+    row.addEventListener('click',()=>handleSavedClick(item));
+    brandMenu.appendChild(row);
+  }
+}
+buildBrandMenu();
+
+brandArrow.addEventListener('click', (e)=>{ e.stopPropagation(); brandMenu.classList.toggle('hidden'); });
+document.addEventListener('click',(e)=>{ if(!brandMenu.classList.contains('hidden')){ brandMenu.classList.add('hidden'); } });
+document.addEventListener('keydown',(e)=>{ if(e.key==='Escape') brandMenu.classList.add('hidden'); });
+
+function handleSavedClick(item){
+  // Ask the user: redirect or show below
+  const yes = confirm(`Redirect to ${item.title}?\nPress OK to redirect, Cancel to show below.`);
+  if(yes){ window.open(item.url,'_blank'); }
+  else { showBelow(item.url, item.title); }
+}
+
+// ====== Inline viewer ======
+function ensureViewer(){
+  let wrap = document.getElementById('inlineViewer');
+  if(!wrap){
+    wrap = document.createElement('div');
+    wrap.id = 'inlineViewer';
+    wrap.className = 'inline-viewer fade';
+    const head = document.createElement('div'); head.className='inline-viewer-header'; head.id='inlineViewerHeader';
+    const title = document.createElement('div'); title.id='inlineViewerTitle'; title.textContent='Preview';
+    const ctrls = document.createElement('div'); ctrls.className='inline-viewer-controls';
+    const openBtn = document.createElement('button'); openBtn.className='chip'; openBtn.id='viewerOpen'; openBtn.textContent='↗ Open in new tab';
+    const closeBtn = document.createElement('button'); closeBtn.className='chip'; closeBtn.id='viewerClose'; closeBtn.textContent='✕ Close';
+    ctrls.appendChild(openBtn); ctrls.appendChild(closeBtn);
+    head.appendChild(title); head.appendChild(ctrls);
+    const frame = document.createElement('iframe'); frame.id='previewFrame'; frame.setAttribute('referrerpolicy','no-referrer-when-downgrade');
+    wrap.appendChild(head); wrap.appendChild(frame);
+    const box = document.querySelector('.box');
+    box.prepend(wrap);
+
+    closeBtn.addEventListener('click',()=>{ wrap.remove(); });
+    openBtn.addEventListener('click',()=>{ const u = frame.getAttribute('data-url') || frame.src; if(u) window.open(u,'_blank'); });
+  }
+  return wrap;
+}
+
+function showBelow(url, title='Preview'){
+  const wrap = ensureViewer();
+  const frame = document.getElementById('previewFrame');
+  const t = document.getElementById('inlineViewerTitle');
+  t.textContent = title || 'Preview';
+  frame.src = url; frame.setAttribute('data-url', url);
+}
+</script>
+</body>
+</html>
